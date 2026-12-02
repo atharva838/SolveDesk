@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SolveDesk — a workbench for solving anything</title>
+<meta name="description" content="SolveDesk is a six-tool workbench for working through decisions, priorities, root causes, goals, money, and focus — all in your browser, nothing saved anywhere but here." />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛠️</text></svg>" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="blueprint-grid" aria-hidden="true"></div>
+
+<header class="site-header">
+  <div class="brand">
+    <span class="brand-mark">⟡</span>
+    <span class="brand-name">SolveDesk</span>
+  </div>
+  <button class="nav-toggle" id="navToggle" aria-label="Open tool list" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+</header>
+
+<nav class="toolbelt" id="toolbelt" aria-label="Tools">
+  <a href="#hero" class="tb-item" data-label="Home"><span class="tb-icon">◆</span><span class="tb-text">Home</span></a>
+  <a href="#decision" class="tb-item" data-label="Decision Matrix"><span class="tb-icon">⚖</span><span class="tb-text">Decide</span></a>
+  <a href="#priority" class="tb-item" data-label="Priority Grid"><span class="tb-icon">▦</span><span class="tb-text">Prioritize</span></a>
+  <a href="#rootcause" class="tb-item" data-label="5 Whys"><span class="tb-icon">◎</span><span class="tb-text">Diagnose</span></a>
+  <a href="#goal" class="tb-item" data-label="Goal Breaker"><span class="tb-icon">▲</span><span class="tb-text">Plan</span></a>
+  <a href="#money" class="tb-item" data-label="Money Solver"><span class="tb-icon">¤</span><span class="tb-text">Money</span></a>
+  <a href="#focus" class="tb-item" data-label="Focus Timer"><span class="tb-icon">◷</span><span class="tb-text">Focus</span></a>
+  <a href="#journal" class="tb-item" data-label="Journal"><span class="tb-icon">▤</span><span class="tb-text">Journal</span></a>
+</nav>
+
+<main>
+
+  <!-- HERO -->
+  <section class="hero" id="hero">
+    <p class="eyebrow-free-label">six tools, one bench, zero servers</p>
+    <h1>A workbench for<br>solving anything.</h1>
+    <p class="hero-sub">Pick a problem — a decision you're stuck on, a mess to untangle, a goal that's too vague to start, a bill to split, or ten minutes you keep losing. Each tool below walks you through it and remembers what you did, right here in your browser.</p>
+    <a href="#decision" class="cta-primary">Pick up the first tool</a>
+    <div class="hero-tools-preview">
+      <span>Decide</span><span>Prioritize</span><span>Diagnose</span><span>Plan</span><span>Money</span><span>Focus</span>
+    </div>
+  </section>
+
+  <!-- 1. DECISION MATRIX -->
+  <section class="tool-section" id="decision">
+    <div class="tool-head">
+      <h2>Decision Matrix</h2>
+      <p>Stuck between options? Score each one against what actually matters to you, weighted by how much it matters. The math does the choosing.</p>
+    </div>
+
+    <div class="panel" id="dm-panel">
+      <div class="dm-controls">
+        <div class="dm-add">
+          <input type="text" id="dm-option-input" placeholder="Add an option, e.g. &quot;Internship A&quot;" maxlength="40">
+          <button class="btn-secondary" id="dm-add-option">Add option</button>
+        </div>
+        <div class="dm-add">
+          <input type="text" id="dm-criterion-input" placeholder="Add what matters, e.g. &quot;Pay&quot;" maxlength="30">
+          <input type="number" id="dm-weight-input" placeholder="Weight" min="1" max="10" value="5" title="How much this matters, 1–10">
+          <button class="btn-secondary" id="dm-add-criterion">Add criterion</button>
+        </div>
+      </div>
+      <div class="dm-table-wrap">
+        <table class="dm-table" id="dm-table">
+          <thead><tr><th class="dm-corner">Score 1–5</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="dm-empty-note" id="dm-empty-note">Add at least one option and one criterion to start scoring.</p>
+      <div class="dm-result" id="dm-result" hidden>
+        <span class="dm-result-label">Highest weighted score</span>
+        <span class="dm-result-value" id="dm-result-value">—</span>
+      </div>
+      <div class="panel-actions">
+        <button class="btn-primary" id="dm-save">Save to journal</button>
+        <button class="btn-ghost" id="dm-reset">Clear this matrix</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. PRIORITY GRID -->
+  <section class="tool-section" id="priority">
+    <div class="tool-head">
+      <h2>Priority Grid</h2>
+      <p>Too much on the list? Sort each task by whether it's urgent and whether it's important. Tap a task, then tap where it belongs.</p>
+    </div>
+
+    <div class="panel">
+      <div class="pg-add">
+        <input type="text" id="pg-task-input" placeholder="Add a task to sort" maxlength="60">
+        <button class="btn-secondary" id="pg-add-task">Add task</button>
+      </div>
+      <div class="pg-inbox" id="pg-inbox" aria-label="Unsorted tasks"></div>
+      <p class="pg-hint" id="pg-hint">Tap a task above, then tap the quadrant it belongs in.</p>
+      <div class="pg-grid">
+        <div class="pg-quadrant pg-q1" data-quadrant="do" tabindex="0" role="button">
+          <h3>Do first</h3><p class="pg-qsub">Urgent &amp; important</p>
+          <ul class="pg-list" data-list="do"></ul>
+        </div>
+        <div class="pg-quadrant pg-q2" data-quadrant="schedule" tabindex="0" role="button">
+          <h3>Schedule</h3><p class="pg-qsub">Important, not urgent</p>
+          <ul class="pg-list" data-list="schedule"></ul>
+        </div>
+        <div class="pg-quadrant pg-q3" data-quadrant="delegate" tabindex="0" role="button">
+          <h3>Delegate</h3><p class="pg-qsub">Urgent, not important</p>
+          <ul class="pg-list" data-list="delegate"></ul>
+        </div>
+        <div class="pg-quadrant pg-q4" data-quadrant="drop" tabindex="0" role="button">
+          <h3>Drop</h3><p class="pg-qsub">Neither</p>
+          <ul class="pg-list" data-list="drop"></ul>
+        </div>
+      </div>
+      <div class="panel-actions">
+        <button class="btn-primary" id="pg-save">Save snapshot to journal</button>
+        <button class="btn-ghost" id="pg-reset">Clear the grid</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. FIVE WHYS -->
+  <section class="tool-section" id="rootcause">
+    <div class="tool-head">
+      <h2>Root-Cause Diagnosis</h2>
+      <p>The problem in front of you is usually a symptom. Ask "why" five times, each answer building on the last, until you hit something you can actually fix.</p>
+    </div>
+
+    <div class="panel">
+      <label class="field-label" for="fw-problem">What's the problem?</label>
+      <input type="text" id="fw-problem" placeholder="e.g. &quot;I keep missing assignment deadlines&quot;" maxlength="120">
+      <ol class="fw-steps" id="fw-steps"></ol>
+      <div class="fw-summary" id="fw-summary" hidden>
+        <span class="dm-result-label">Likely root cause</span>
+        <p id="fw-summary-text"></p>
+      </div>
+      <div class="panel-actions">
+        <button class="btn-primary" id="fw-save" disabled>Save to journal</button>
+        <button class="btn-ghost" id="fw-reset">Start over</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. GOAL BREAKER -->
+  <section class="tool-section" id="goal">
+    <div class="tool-head">
+      <h2>Goal Breaker</h2>
+      <p>"Get better at backend dev" won't move. Pin it down with SMART framing, then break it into steps you can actually check off.</p>
+    </div>
+
+    <div class="panel">
+      <div class="goal-layout">
+        <div class="goal-list-col">
+          <button class="btn-secondary goal-new-btn" id="goal-new">+ New goal</button>
+          <ul class="goal-list" id="goal-list"></ul>
+        </div>
+        <div class="goal-editor" id="goal-editor" hidden>
+          <input type="text" id="goal-title" placeholder="Name this goal" maxlength="60">
+          <div class="smart-grid">
+            <label>Specific<textarea id="smart-s" placeholder="What exactly will be true when you're done?" maxlength="200"></textarea></label>
+            <label>Measurable<textarea id="smart-m" placeholder="How will you know? A number, a check, a result." maxlength="200"></textarea></label>
+            <label>Achievable<textarea id="smart-a" placeholder="What makes this realistic with what you have?" maxlength="200"></textarea></label>
+            <label>Relevant<textarea id="smart-r" placeholder="Why this, right now?" maxlength="200"></textarea></label>
+            <label>Time-bound<input type="date" id="smart-t"></label>
+          </div>
+          <div class="goal-steps-head">
+            <h4>Action steps</h4>
+            <div class="goal-progress"><div class="goal-progress-bar" id="goal-progress-bar"></div></div>
+          </div>
+          <div class="goal-steps" id="goal-steps"></div>
+          <div class="goal-add-step">
+            <input type="text" id="goal-step-input" placeholder="Add a step" maxlength="80">
+            <input type="date" id="goal-step-date">
+            <button class="btn-secondary" id="goal-add-step-btn">Add step</button>
+          </div>
+          <div class="panel-actions">
+            <button class="btn-primary" id="goal-save">Save to journal</button>
+            <button class="btn-ghost" id="goal-delete">Delete this goal</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. MONEY SOLVER -->
+  <section class="tool-section" id="money">
+    <div class="tool-head">
+      <h2>Money Solver</h2>
+      <p>Split a bill fairly, or check whether this month's numbers actually add up.</p>
+    </div>
+
+    <div class="panel">
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="split" role="tab" aria-selected="true">Split a bill</button>
+        <button class="tab-btn" data-tab="budget" role="tab" aria-selected="false">Check a budget</button>
+      </div>
+
+      <div class="tab-pane active" id="tab-split">
+        <div class="money-grid">
+          <label>Total bill<input type="number" id="split-total" min="0" step="0.01" placeholder="0.00"></label>
+          <label>Number of people<input type="number" id="split-people" min="1" step="1" value="2"></label>
+          <label>Tip, %<input type="number" id="split-tip" min="0" step="1" value="0"></label>
+        </div>
+        <div class="money-result" id="split-result">
+          <span class="dm-result-label">Each person pays</span>
+          <span class="dm-result-value" id="split-each">—</span>
+        </div>
+      </div>
+
+      <div class="tab-pane" id="tab-budget">
+        <label class="field-label">Monthly income<input type="number" id="budget-income" min="0" step="0.01" placeholder="0.00"></label>
+        <div class="budget-expenses" id="budget-expenses"></div>
+        <div class="budget-add">
+          <input type="text" id="budget-expense-name" placeholder="Expense, e.g. &quot;Rent&quot;" maxlength="40">
+          <input type="number" id="budget-expense-amount" min="0" step="0.01" placeholder="Amount">
+          <button class="btn-secondary" id="budget-add-expense">Add expense</button>
+        </div>
+        <div class="money-result" id="budget-result">
+          <span class="dm-result-label">Left over</span>
+          <span class="dm-result-value" id="budget-left">—</span>
+          <span class="dm-result-sub" id="budget-rate"></span>
+        </div>
+      </div>
+      <div class="panel-actions">
+        <button class="btn-primary" id="money-save">Save to journal</button>
+        <button class="btn-ghost" id="money-reset">Clear money tools</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. FOCUS TIMER -->
+  <section class="tool-section" id="focus">
+    <div class="tool-head">
+      <h2>Focus Timer</h2>
+      <p>Ten lost minutes become an hour by evening. Work in set blocks, break in between, and let the bench track the cycles.</p>
+    </div>
+
+    <div class="panel focus-panel">
+      <div class="focus-settings">
+        <label>Work, minutes<input type="number" id="focus-work-min" min="1" max="120" value="25"></label>
+        <label>Break, minutes<input type="number" id="focus-break-min" min="1" max="60" value="5"></label>
+      </div>
+      <div class="focus-display">
+        <span class="focus-mode" id="focus-mode">Work</span>
+        <span class="focus-time" id="focus-time">25:00</span>
+        <span class="focus-cycles" id="focus-cycles">0 cycles completed</span>
+      </div>
+      <div class="focus-controls">
+        <button class="btn-primary" id="focus-start">Start</button>
+        <button class="btn-secondary" id="focus-pause" disabled>Pause</button>
+        <button class="btn-ghost" id="focus-reset-btn">Reset</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- JOURNAL -->
+  <section class="tool-section" id="journal">
+    <div class="tool-head">
+      <h2>Journal</h2>
+      <p>Everything you've saved from the tools above, kept in this browser only. Nothing here ever leaves your machine.</p>
+    </div>
+    <div class="panel">
+      <ul class="journal-list" id="journal-list"></ul>
+      <p class="journal-empty" id="journal-empty">Nothing saved yet — work through a tool above and save the result here.</p>
+      <div class="panel-actions">
+        <button class="btn-secondary" id="journal-export">Export as file</button>
+        <label class="btn-secondary file-btn">Import a file<input type="file" id="journal-import" accept="application/json" hidden></label>
+        <button class="btn-ghost" id="journal-clear">Clear journal</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <p>Built with HTML, CSS and vanilla JavaScript. Everything runs in your browser — no accounts, no server, no data leaving this page.</p>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
